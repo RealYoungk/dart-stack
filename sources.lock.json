@@ -45,16 +45,16 @@
   "a2ui": {
     "source": "github",
     "repo": "a2ui-project/a2ui",
-    "commit": "2c7813eebc66478402ab8fc5e6a6bd731811ac4e",
-    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/2c7813eebc66478402ab8fc5e6a6bd731811ac4e",
+    "commit": "547947add9024c98945a0c5c5318a6572480b105",
+    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/547947add9024c98945a0c5c5318a6572480b105",
     "paths": "skills/a2ui,.agents/skills/a2ui-migration",
     "skills": "a2ui,a2ui-migration"
   },
   "flame": {
     "source": "github",
     "repo": "flame-engine/flame",
-    "commit": "a01ce73280617626c301a21c2ddc5a3395cf3b68",
-    "archive": "https://codeload.github.com/flame-engine/flame/tar.gz/a01ce73280617626c301a21c2ddc5a3395cf3b68",
+    "commit": "62be1486f1169174b82020acb680c9b6703c4911",
+    "archive": "https://codeload.github.com/flame-engine/flame/tar.gz/62be1486f1169174b82020acb680c9b6703c4911",
     "paths": "packages/flame/skills/*",
     "skills": "flame-best-practices,flame-cli"
   },
