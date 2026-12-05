@@ -1,9 +1,9 @@
 {
   "serverpod": {
     "source": "pub.dev",
-    "version": "4.1.2",
-    "archive": "https://pub.dev/api/archives/serverpod-4.1.2.tar.gz",
-    "skills": "serverpod-auth,serverpod-caching,serverpod-configuration,serverpod-database,serverpod-deployment,serverpod-endpoints,serverpod-file-uploads,serverpod-flutter-frontend,serverpod-health-checks,serverpod-logging,serverpod-migrations,serverpod-models,serverpod-modules,serverpod-overview,serverpod-scheduling,serverpod-server-events,serverpod-sessions,serverpod-streams,serverpod-testing,serverpod-upgrading,serverpod-webserver"
+    "version": "4.2.0",
+    "archive": "https://pub.dev/api/archives/serverpod-4.2.0.tar.gz",
+    "skills": "serverpod-app-publishing,serverpod-auth,serverpod-caching,serverpod-configuration,serverpod-database,serverpod-deployment,serverpod-endpoints,serverpod-file-uploads,serverpod-flutter-frontend,serverpod-health-checks,serverpod-logging,serverpod-migrations,serverpod-models,serverpod-modules,serverpod-offline-sync,serverpod-overview,serverpod-scheduling,serverpod-server-events,serverpod-sessions,serverpod-streams,serverpod-testing,serverpod-upgrading,serverpod-webserver"
   },
   "relic": {
     "source": "pub.dev",
@@ -45,16 +45,16 @@
   "a2ui": {
     "source": "github",
     "repo": "a2ui-project/a2ui",
-    "commit": "547947add9024c98945a0c5c5318a6572480b105",
-    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/547947add9024c98945a0c5c5318a6572480b105",
+    "commit": "aaf3b14ece0688a1818bd968cf2991ed85899d8e",
+    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/aaf3b14ece0688a1818bd968cf2991ed85899d8e",
     "paths": "skills/a2ui,.agents/skills/a2ui-migration",
     "skills": "a2ui,a2ui-migration"
   },
   "flame": {
     "source": "github",
     "repo": "flame-engine/flame",
-    "commit": "62be1486f1169174b82020acb680c9b6703c4911",
-    "archive": "https://codeload.github.com/flame-engine/flame/tar.gz/62be1486f1169174b82020acb680c9b6703c4911",
+    "commit": "356960e72dbb2647998056527eccec6a28e7fa2f",
+    "archive": "https://codeload.github.com/flame-engine/flame/tar.gz/356960e72dbb2647998056527eccec6a28e7fa2f",
     "paths": "packages/flame/skills/*",
     "skills": "flame-best-practices,flame-cli"
   },
