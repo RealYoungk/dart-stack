@@ -19,8 +19,8 @@
   },
   "jaspr": {
     "source": "pub.dev",
-    "version": "0.24.0-beta.2",
-    "archive": "https://pub.dev/api/archives/jaspr-0.24.0-beta.2.tar.gz",
+    "version": "0.24.0-beta.3",
+    "archive": "https://pub.dev/api/archives/jaspr-0.24.0-beta.3.tar.gz",
     "skills": "jaspr-best-practices,jaspr-content,jaspr-convert-html,jaspr-fundamentals,jaspr-js-interop,jaspr-pre-rendering-and-hydration,jaspr-styling,jaspr-web-design-guidelines"
   },
   "flutter_scene": {
@@ -45,8 +45,8 @@
   "a2ui": {
     "source": "github",
     "repo": "a2ui-project/a2ui",
-    "commit": "fa3cc5efafeca9870d6a6dbec3fb21b10817f792",
-    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/fa3cc5efafeca9870d6a6dbec3fb21b10817f792",
+    "commit": "0cad6bca02b2adf1a9a9b87c664caff4fd0bb357",
+    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/0cad6bca02b2adf1a9a9b87c664caff4fd0bb357",
     "paths": "skills/a2ui,.agents/skills/a2ui-migration",
     "skills": "a2ui,a2ui-migration"
   },
