@@ -45,8 +45,8 @@
   "a2ui": {
     "source": "github",
     "repo": "a2ui-project/a2ui",
-    "commit": "0cad6bca02b2adf1a9a9b87c664caff4fd0bb357",
-    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/0cad6bca02b2adf1a9a9b87c664caff4fd0bb357",
+    "commit": "0ceb6de7831fef6e3028c7f6531ba9e9a7d0637e",
+    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/0ceb6de7831fef6e3028c7f6531ba9e9a7d0637e",
     "paths": "skills/a2ui,.agents/skills/a2ui-migration",
     "skills": "a2ui,a2ui-migration"
   },
