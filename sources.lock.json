@@ -7,8 +7,8 @@
   },
   "relic": {
     "source": "pub.dev",
-    "version": "2.0.1",
-    "archive": "https://pub.dev/api/archives/relic-2.0.1.tar.gz",
+    "version": "2.1.1",
+    "archive": "https://pub.dev/api/archives/relic-2.1.1.tar.gz",
     "skills": "relic-app-setup,relic-middleware,relic-request-response,relic-routing,relic-shelf-migration,relic-static-files,relic-websockets"
   },
   "shad": {
@@ -45,8 +45,8 @@
   "a2ui": {
     "source": "github",
     "repo": "a2ui-project/a2ui",
-    "commit": "9b695fb3d894fa4bb66870813ffcdb72686234d8",
-    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/9b695fb3d894fa4bb66870813ffcdb72686234d8",
+    "commit": "c79b104011610a9c157c0a87d1d94a5f5182cf85",
+    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/c79b104011610a9c157c0a87d1d94a5f5182cf85",
     "paths": "skills/a2ui,.agents/skills/a2ui-migration",
     "skills": "a2ui,a2ui-migration"
   },
