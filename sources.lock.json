@@ -38,15 +38,15 @@
   "flutter-agent-plugins": {
     "source": "github",
     "repo": "flutter/agent-plugins",
-    "commit": "0ffe36981289c0c551426036efe4b0c72cd8717d",
-    "archive": "https://codeload.github.com/flutter/agent-plugins/tar.gz/0ffe36981289c0c551426036efe4b0c72cd8717d",
+    "commit": "4525385100af3536abbe04230bcf2fea265ae56d",
+    "archive": "https://codeload.github.com/flutter/agent-plugins/tar.gz/4525385100af3536abbe04230bcf2fea265ae56d",
     "skills": "dart-add-unit-test,dart-build-cli-app,dart-collect-coverage,dart-fix-runtime-errors,dart-generate-test-mocks,dart-migrate-to-checks-package,dart-resolve-package-conflicts,dart-run-static-analysis,dart-setup-ffi-assets,dart-use-doc-examples,dart-use-ffigen,dart-use-path-package,dart-use-pattern-matching,dart-use-primary-constructors,dart-write-documentation,flutter-add-integration-test,flutter-add-widget-preview,flutter-add-widget-test,flutter-apply-architecture-best-practices,flutter-build-responsive-layout,flutter-fix-layout-issues,flutter-implement-json-serialization,flutter-setup-declarative-routing,flutter-setup-localization,flutter-use-http-package"
   },
   "a2ui": {
     "source": "github",
     "repo": "a2ui-project/a2ui",
-    "commit": "81fb5f86c61854fa11eeb34451a5517510702511",
-    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/81fb5f86c61854fa11eeb34451a5517510702511",
+    "commit": "43813799af0a12bfb0df66734cd1e34bd7bc2290",
+    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/43813799af0a12bfb0df66734cd1e34bd7bc2290",
     "paths": "skills/a2ui,.agents/skills/a2ui-migration",
     "skills": "a2ui,a2ui-migration"
   },
