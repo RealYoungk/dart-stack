@@ -25,9 +25,9 @@
   },
   "flutter_scene": {
     "source": "pub.dev",
-    "version": "0.24.6",
-    "archive": "https://pub.dev/api/archives/flutter_scene-0.24.6.tar.gz",
-    "skills": "flutter_scene-idioms,flutter_scene-kit,flutter_scene-looks,flutter_scene-performance,flutter_scene-procedural,flutter_scene-verification-loop"
+    "version": "0.25.1",
+    "archive": "https://pub.dev/api/archives/flutter_scene-0.25.1.tar.gz",
+    "skills": "flutter_scene-audio,flutter_scene-idioms,flutter_scene-kit,flutter_scene-looks,flutter_scene-performance,flutter_scene-procedural,flutter_scene-verification-loop"
   },
   "patrol": {
     "source": "pub.dev",
@@ -45,8 +45,8 @@
   "a2ui": {
     "source": "github",
     "repo": "a2ui-project/a2ui",
-    "commit": "43813799af0a12bfb0df66734cd1e34bd7bc2290",
-    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/43813799af0a12bfb0df66734cd1e34bd7bc2290",
+    "commit": "1ff5fdafe9b0d2d8ea310ef5e7ebc7742e12bd9d",
+    "archive": "https://codeload.github.com/a2ui-project/a2ui/tar.gz/1ff5fdafe9b0d2d8ea310ef5e7ebc7742e12bd9d",
     "paths": "skills/a2ui,.agents/skills/a2ui-migration",
     "skills": "a2ui,a2ui-migration"
   },
