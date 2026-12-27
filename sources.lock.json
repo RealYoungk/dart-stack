@@ -53,8 +53,8 @@
   "flame": {
     "source": "github",
     "repo": "flame-engine/flame",
-    "commit": "62aa569b9f2c3910036bba9a527c54620a21bff7",
-    "archive": "https://codeload.github.com/flame-engine/flame/tar.gz/62aa569b9f2c3910036bba9a527c54620a21bff7",
+    "commit": "067422d6d4cb0d3406677df005ef556efac3d09d",
+    "archive": "https://codeload.github.com/flame-engine/flame/tar.gz/067422d6d4cb0d3406677df005ef556efac3d09d",
     "paths": "packages/flame/skills/*",
     "skills": "flame-best-practices,flame-cli"
   },
