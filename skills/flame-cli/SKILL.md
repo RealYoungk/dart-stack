@@ -5,8 +5,8 @@ description: >-
   and to run, look at, inspect, control and play a running game. Use it when
   creating a new Flame project, and whenever a change to a Flame game should be
   checked in the running game, for example by taking a snapshot of what it
-  shows, reading its component tree, sending taps and key presses, or waiting
-  for something to happen in it.
+  shows, reading its component tree, sending taps and key presses, using the
+  menus and forms around the game, or waiting for something to happen in it.
 ---
 
 # Flame CLI
@@ -62,8 +62,10 @@ condensed reference of every command and option is in
 - A plain `flame reload` does not change components that already exist. For changes to
   constructors, field initializers and `onLoad` methods, run `flame reload --merge` instead of a
   plain reload, never after it, or `flame restart` to start over.
-- Overlays are Flutter widgets and are never part of a snapshot. Check them with `flame overlays`
-  and `flame wait overlay <name>` instead.
+- Overlays, menus, forms and dialogs are Flutter widgets and are only part of a snapshot with
+  `--app`. Read them with `flame widgets` and use them with `flame widget`, see
+  [use the widgets around the game](#use-the-widgets-around-the-game). `flame input` only reaches
+  the game.
 - Always run `flame stop` when you are done, so that no game is left running.
 
 
@@ -124,12 +126,15 @@ fi
 The first build of a project can take a few minutes, hence the long limit. The loop stops early
 when `flame run` has exited, for example because the build failed.
 
-`flame status` exits with `0` as soon as a `FlameGame` has been created and can be reached, which
-is before its components have loaded. That is why the script also waits for a component that the
-game adds in `onLoad`, here `Player`, before it sends any other command. Replace it with a type
-from your game. When the game never got that far, `flame wait` fails, with `69` when no game is
-running, and the end of the log shows why. Use `flame logs --lines 50` to read what the game
-printed, including exceptions. The log is kept after the game has stopped or crashed.
+`flame status` exits with `0` as soon as a `FlameGame` has been created and can be reached, or the
+app shows its widgets without one, which is before the components have loaded. That is why the
+script also waits for a component that the game adds in `onLoad`, here `Player`, before it sends
+any other command. Replace it with a type from your game. If the app starts with a menu, there is no
+such component yet, so wait for a widget of the menu with `flame wait widget` instead, tap through
+it, and then wait for the component. When the game never got that far, `flame
+wait` fails, with `69` when no game is running, and the end of the log shows why. Use `flame logs
+--lines 50` to read what the game printed, including exceptions. The log is kept after the game has
+stopped or crashed.
 
 Pick a desktop device such as `macos`, `linux` or `windows` when you can, since it starts fastest
 and does not need an emulator. Use `flutter devices` to see which devices are available.
@@ -144,6 +149,7 @@ flame snapshot --output snapshot.png --max-size 1024 --json
 
 Then read the image at the printed `path`. Other ways to render:
 
+- `--app`: Renders the whole app, with overlays, dialogs and the widgets around the game.
 - `--annotate --filter 'player|enemy'`: Draws the outline, id and type of every matching visible
   component, and prints each box in image pixels.
 - `--component <id>`: Renders only one component and its children, without the camera.
@@ -220,7 +226,10 @@ first.
 ```shell
 flame input tap 400,300
 flame input tap --component player
-flame input drag --from-component 220731871 600,300 --steps 20
+flame input tap 1000,-200 --world
+flame input drag --from-component 220731871 600,300 --duration 0.5
+flame input pinch 400,300 --scale 2
+flame input scroll 400,300 --by 0,100
 flame input key space
 flame input key arrowLeft --down
 flame step --frames 60
@@ -231,6 +240,15 @@ Tapping a component by id or `ComponentKey` name is more reliable than tapping p
 converts the point through the camera for you, and the command fails with `65` when the component
 is not visible. A failure with `65` that names a missing mixin means that no component handles that
 kind of input, for example because the component has no `TapCallbacks`.
+
+- Pass `--world` when you know the position in the world, for example from `flame tree`. It has to
+  be visible, so move the camera there first with `flame camera --position <x,y>` or
+  `flame camera --component <id or key>`. That makes the camera stop following a component.
+- Pass `--duration <seconds>` to drags and pinches when the velocity matters or when the game has to
+  advance meanwhile. Without it all the events are sent at once and the velocity is zero. A
+  paused game gets the events but doesn't advance.
+- Input reaches the game even when a dialog or another widget covers it. The output then has a
+  warning, and `blockedBy` with `--json`. Pass `--hit-test` to fail with `65` instead.
 
 Wait for the result instead of sleeping:
 
@@ -246,6 +264,30 @@ flame wait component --id 220731871 --gone
 `wait` exits with `75` when the condition did not hold before the timeout. With `--timeout 0` the
 condition is checked once, which works as an assertion. A paused game never changes, so resume it
 or step it before waiting for something that depends on the game loop.
+
+
+## Use the widgets around the game
+
+When the app starts with a menu or a login form, or shows a dialog, get through it like this:
+
+```shell
+flame widgets
+flame widget enter "dash@example.com" --label Email
+flame widget enter "secret" --key password --submit
+flame widget tap --text "Play"
+flame wait component Player
+```
+
+`flame widgets` lists the texts, buttons and text fields with their id, position and size. None of
+these commands need a game on the screen. A widget is chosen by its `--text`, which also matches
+tooltips and labels, by the value of its `ValueKey` with `--key`, by its `--type` or by its `--id`.
+When several match, the command fails with `65` and lists them, so pass the `--id` or `--index` of
+one of them. Widgets that are scrolled out of view are scrolled into view first.
+
+`flame widget tap 400,300` taps a position in the app, in the coordinates of `flame snapshot --app`,
+which differ from the canvas coordinates of `flame input` when the game doesn't fill the app.
+
+Wait for the result with `flame wait widget --text "Welcome"`, or `--gone` for a dialog to close.
 
 
 ## Check a change end to end
@@ -282,7 +324,11 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
 - `flame debug on` and `flame snapshot`: Hitboxes and bounds, to find collision and size problems.
 - `flame tree --filter <type>`: Whether a component was added at all, and where in the tree it is.
   A component that is missing from the tree usually threw in `onLoad`, which is printed in the log.
+- `flame eval 'game.score'`: The value of any expression in the running app, where `game` is the
+  current game. Pass `--library package:my_game/player.dart` to use the names of another library
+  than the one with `main`. `await` is not supported.
 - `flame snapshot --world`: Whether a component that is not visible is just outside of the camera.
+- `flame camera`: Where the camera is, its zoom and which part of the world is visible.
 - `flame devtools`: Opens the Flutter DevTools with the Flame tab for a visual component tree.
 
 
@@ -290,14 +336,24 @@ right position and still be drawn wrongly. Turn behavior that should keep workin
 
 A running game belongs to its project, the closest directory with a `pubspec.yaml`, so games from
 different projects and checkouts never interfere. When one project runs several times, the
-commands go to the instance started last. `flame run` prints the control port and the VM Service
-URI of each instance, so address another one with `--uri <vm service uri>` and, for `reload`,
-`restart`, `stop` and `status`, with `--port <control port>`.
+commands go to the instance started last. Give each one a name with
+`flame run --instance <name>`, or use the default, its device. `flame status` lists them, and every
+command that talks to a running game takes `--instance <name>`. Always pass it when several
+instances are running.
+
+Don't build several platforms at once from the same checkout. They share `build/flutter_assets`, so
+one can overwrite the files of another, and a web build can then fail with a `FormatException` for a
+shader. Use a separate checkout for each platform, or run one platform at a time.
 
 For a game started from an IDE or with `flutter run`, pass the VM Service URI that `flutter run`
 prints with `--uri`, or add `--vmservice-out-file=.dart_tool/flame/vm_service_uri` to the
 arguments of `flutter run` so that the commands find it on their own. The `reload`, `restart`,
 `stop` and `logs` commands only work with `flame run`.
+
+When the app itself has several `FlameGame`s, for example a small one in a dialog, the commands go
+to the one that was shown last. The errors start with the game that a command went to. Run
+`flame games` to list them, and pass `--game <id or type>` to send a command to another one. Don't
+confuse it with `--instance`, which chooses between running apps.
 
 
 ## Exit codes
@@ -306,7 +362,7 @@ arguments of `flutter run` so that the commands find it on their own. The `reloa
 | ---- | ------------- | --------------------------------------------------------------------- |
 | `0`  | `success`     | The command succeeded.                                                |
 | `1`  |               | Only from `diff --exit-code`, the images differ.                      |
-| `64` | `usage`       | Unknown or invalid option, or a missing argument.                     |
+| `64` | `usage`       | Unknown or invalid option, or a missing or unexpected argument.       |
 | `65` | `data`        | The game rejected the input, like an unknown id or unhandled input.   |
 | `69` | `unavailable` | No running game was found or it could not be reached.                 |
 | `70` | `software`    | The game reported an error, or a reload, restart or `flutter` failed. |
