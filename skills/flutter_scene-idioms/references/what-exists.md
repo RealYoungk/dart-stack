@@ -136,6 +136,24 @@ Components tick root-first in tree order. For code that must run before every co
 `SemanticsComponent`, `SplatComponent`, particle emitters, `TrailComponent`, `WidgetInput`,
 `MeshParticleFacing`, `LodLevel`, `EnvironmentVolumeShape` are all exported.
 
+### Terrain
+
+Never build ground out of a big `MeshGeometry` grid. `TerrainComponent({TerrainData? data, TerrainPalette? palette,
+double? lodBaseRange})` gives LOD, texture layers, holes, colliders and live edits. All coordinates are the node's local space.
+
+- `TerrainData({regionSize = 256.0, resolution = 513})`, resolution a power of two plus one. `terrain.addRegion(x, z)`
+  adds ground (none exists until you do). `setHeightSample(gx, gz, h)` and `setHeightsRect` write one global sample grid,
+  `sampleSpacing` units apart.
+- `TerrainPalette({layers, autoshader, tileSize = 512, heightBlend = 6.0})`, up to 32 `TerrainLayer({name, color /* linear */,
+  albedoTexture, normalTexture, occlusionRoughnessTexture, heightInAlbedoAlpha, wallProjection, tiling = 0.25, roughness,
+  metallic, normalScale})`. Fields are live, no refresh call. Unpainted ground follows `TerrainAutoshader({flatLayer = 0,
+  steepLayer = 1, slopeStartDegrees = 30, slopeEndDegrees = 55})`.
+- Edits: `sculptTerrain(data, brush:, x:, z:)`, `paintTerrainLayer(data, brush:, layer:, x:, z:)`,
+  `paintTerrainHole(data, brush:, hole:, x:, z:)`, `TerrainBrush({kind = raise, radius, strength, falloff, ...})`.
+- Queries: `heightAt`, `normalAt` (null in holes and off the terrain), `layerAt`, `raycast(origin, direction)`.
+- `terrain.foliage.add(TerrainFoliageRecipe({geometry, material, layer, density, cullDistance, ...}))` scatters instances.
+- One-shot captures: `await Scene.preload(terrain: true)`.
+
 ---
 
 ## Geometry
@@ -176,6 +194,10 @@ generated. Omitted indices need a vertex count divisible by 3. `bounds` skips th
 must actually cover every vertex).
 
 `MeshGeometry.fromMeshData(MeshData data, {storage, bufferArena, retainCpuData})`.
+
+`MeshGeometry.sharingVertices(source, {List<int>? indices})` draws a `fixed` mesh's vertices with its
+own indices, uploading only those. `setIndexData(Uint32List)` replaces the indices of any indexed
+mesh, `fixed` included, without uploading vertices.
 
 In-place update (require `GeometryStorage.updatable`, all take `{dirtyStart, dirtyCount}`):
 `updatePositions`, `updateNormals`, `updateTexCoords`, `updateTexCoords1`, `updateColors`,
@@ -326,6 +348,9 @@ at once and loads in the background: set parameters right away, read them only a
 `MaterialParameters` (typed, reflection-backed, throws on wrong type/name): `setFloat`, `setInt`,
 `setVec2/3/4`, `setMat4`, `setColor(name, Color)`, `setTexture(name, gpu.Texture, {sampler})`,
 `operator []=`, `parameterNames`, `samplerNames`, `hasUniformBlock`.
+A `vertex { }` hook's displacement reaches the motion vectors (TAA, `RenderInput.velocity`) only
+through a `material_params` value it reads or `camera_position`. Animate it by setting a parameter
+each frame, not through a vertex texture or attribute. Unskinned, non-instanced meshes only.
 
 ### Textures
 
@@ -367,8 +392,12 @@ Lights (all in `light.dart`, all fields mutable):
   shadowNormalBias = 0.1, shadowSoftness = 1.0, shadowCasterFaces = front})`. Shadows render six cube
   faces into the shared atlas (a limited number of point casters per frame; the rest shade
   unshadowed). A light that holds still caches its `shadowStatic` casters' faces across frames.
+  `profile` shapes the light by direction. `LightProfile.fromIes(text)` reads an IES file, and
+  `LightProfile([...])` takes intensities from the node's -Y to its +Y. Turn the node to aim it.
 - `SpotLight({color, intensity = 1.0, range = 0.0, falloffExponent = 2.0, direction /*(0,-1,0)*/,
-  innerConeAngle = 0.0, outerConeAngle = pi/4, castsShadow = false, ...})`.
+  innerConeAngle = 0.0, outerConeAngle = pi/4, castsShadow = false, ...})`. Its `profile` is
+  measured from `direction` and is the whole falloff inside the outer cone. Nothing is lit outside
+  the outer cone, so set `outerConeAngle` to cover the part of the profile that should show.
 - `RectAreaLight({color, intensity = 1.0, width = 1.0, height = 1.0, range = 0.0})`. Local XY plane,
   emits along -Z, no shadows.
 - `SunLight(SunSky source, {castsShadow = true, ...})` drives `Scene.directionalLight` from a sky.
@@ -430,7 +459,7 @@ looks blend via `EnvironmentSettings` (snapshot/lerp of the whole look) and `Env
 | --- | --- | --- | --- |
 | `ambientOcclusion` | `AmbientOcclusionSettings` | `method` (obscurance/`groundTruth`), `radius` (0.33), `intensity` (1.0), `power` (1.5), `bentNormals` (false), `halfResolution` (true), `indirectLight` (0.0 = SSGI), `specularMode` | perspective camera |
 | `globalIllumination` | `GlobalIlluminationSettings` | world-space irradiance probe field: `volumeMode` (`followCamera`/`fitScene`), `resolution` (16, 8, 16), `extents`, `intensity` (1.0), `hysteresis` (0.95), `visibility` (0.7), `probeUpdateBudget` (0 = all), `feed` (`IrradianceFeed.screenSpace`; `rayTraced` traces probe rays in compute, sees off-screen emitters and sky, falls back to screen space without compute), `emissiveGiBoost` (1.0); `Scene.bakeIrradianceField` bakes it | any camera |
-| `screenSpaceReflections` | `ScreenSpaceReflectionsSettings` | `intensity` (1.0), `maxDistance` (24.4), `thickness` (0.46), `stride` (9.0), `maxSteps` (90), `blur` (0.3), `debugView` | perspective camera |
+| `screenSpaceReflections` | `ScreenSpaceReflectionsSettings` | `intensity` (1.0), `maxDistance` (24.4), `relativeThickness` (0.02, hit range behind a surface as a fraction of its view depth; raise it to fill holes behind foreground objects, lower it when thin objects smear), `thickness` (0.46, world-unit cap on that range), `stride` (9.0), `maxSteps` (90), `blur` (0.3), `debugView` | perspective camera |
 | `fog` | `Fog` | `mode` (`FogMode.exponential`; also none/linear/exponentialSquared), `color`, `density` (0.02), `start`/`end`, needs both `enabled` AND non-none `mode` | any camera |
 | `godRays` | `GodRaysSettings` | `intensity` (1.0), `density` (0.5), `anisotropy` (0.7), `stepCount` (24), `maxDistance` (200), `color` | shadow-casting DirectionalLight + perspective camera |
 | `depthOfField` | `DepthOfField` | `focusDistance` (10.0), `fStop` (2.8), `focalLength`, `sensorHeight` (0.024), `bladeCount`, `quality` (low/medium/high) | perspective camera |
@@ -538,11 +567,20 @@ and `ShadowCatcherMaterial`, and the SMAA tables, which otherwise load on first 
 
 `RenderView({required Camera camera, RenderTexture? target, Rect2D? viewport /*normalized 0..1,
 ignored when target set*/, int layerMask = kRenderLayerAll, order = 0, AntiAliasingMode?
-antiAliasingMode, double? renderScale, SamplingQuality? filterQuality, List<Plane> cullingPlanes})`.
+antiAliasingMode, double? renderScale, SamplingQuality? filterQuality, Vector4? clearColor, bool
+includeSkybox = true, bool? reversedDepth, bool? fitNearPlane, List<Plane> cullingPlanes})`.
+`clearColor` (linear, premultiplied) clears that view's HDR scene color, so exposure and tone
+mapping apply to it and the skybox covers it; `includeSkybox: false` leaves `Scene.skybox` out of
+one view. There is no per-view background image; draw a quad or use a `ShaderSkySource`.
 `kRenderLayerDefault = 1`, `kRenderLayerAll = 0xFFFFFFFF`.
 
-`RenderTexture`, `RenderTextureSampling`, `RenderTextureUpdate`, `RenderTextureView(renderTexture,
-{fit = contain, filterQuality = medium, followLayout = false})`.
+`RenderTexture({required int width, required int height, update = everyFrame, sampling,
+linearColor = false, generateMipmaps = false, captureDepth = false})`. With
+`captureDepth: true`, `depthTexture` (`r32Float` linear view-space depth in world units, far
+depth where empty) and `depthSource` (nearest/clamped `TextureSource`) expose the completed
+frame's depth for material or custom-pass sampling. `RenderTextureSampling`,
+`RenderTextureUpdate`, `RenderTextureView(renderTexture, {fit = contain, filterQuality = medium,
+followLayout = false})`.
 
 Widgets:
 - `SceneView(Scene scene, {Camera? camera, SceneCameraBuilder? cameraBuilder, SceneViewsBuilder?
@@ -606,22 +644,27 @@ Sibling loaders: `loadTexture` (`.fstex`), `loadFmatMaterial`/`loadFmatSky` (`.f
 
 Build hooks (`package:flutter_scene/build_hooks.dart`): `buildScenes({buildInput, buildOutput,
 inputFilePaths, discoveryRoot = 'assets/', assetMode = generatedTree, compressTextures = false})`,
-`buildMaterials({...})`, `buildTextures({..., required textures, contents})`, `buildEngineAssets`,
+`buildMaterials({..., includeDirectories})` (directories of the app's own GLSL to `#include`), `buildTextures({..., required textures, contents})`, `buildEngineAssets`,
 `buildTargetShaderBundleJson`. Outputs land in `flutter_scene_generated/` (never commit
 `.fsceneb`/`.shaderbundle`/`.fmat.json`/`.fstex`). Removed 0.21.0: `legacyOnly`,
 `dataAssetsIfAvailable`, `outputDirectory`.
 
-Animation (`Animation`, `AnimationClip`, `AnimationPlayer` exported):
+Animation (`Animation`, `AnimationClip`, `AnimationMask`, `AnimationPlayer` exported):
 
 - Off a loaded model: `node.parsedAnimations`, `node.findAnimationByName(name)`,
-  `node.createAnimationClip(animation)`, `node.removeAnimationClip(clip)`. Clips start paused at t=0;
-  call `play()`.
+  `node.createAnimationClip(animation, {mask})`, `node.removeAnimationClip(clip)`. Clips start
+  paused at t=0; call `play()`.
 - `AnimationClip`: `playbackTime` (assignment is seek), `playbackTimeScale` (1; negative reverses),
-  `weight` (0..1), `playing`, `loop`. `play()`, `pause()`, `stop()`, `replay()`, `gotoAndPlay(t)`,
-  `seek(t)`, `advance(dt)`, `rebind(newTarget, {animation})`. Channels bind by node NAME; channels
-  whose node is absent from the subtree are dropped (0.22.0 asserts in debug when ALL channels drop).
-- `AnimationPlayer`: `createAnimationClip(animation, bindTarget)` (a second call with the same
-  `Animation.name` replaces), `getClipByName`, `rebind`, `update(dt)` (auto-driven per frame).
+  `weight` (0..1), `playing`, `loop`, `mask` (`AnimationMask({include, exclude})` of channel
+  node names, or `AnimationMask.subtree(node)`/`AnimationMask.exceptSubtree(node)` for a node and
+  everything under it; null drives every target; masked-out nodes are not bound or
+  weight-normalized).
+  `play()`, `pause()`, `stop()`, `replay()`, `gotoAndPlay(t)`, `seek(t)`,
+  `advance(dt)`, `rebind(newTarget, {animation})`. Channels bind by node NAME; channels whose
+  node is absent from the subtree are dropped (0.22.0 asserts in debug when ALL channels drop).
+- `AnimationPlayer`: `createAnimationClip(animation, bindTarget, {mask})` (a second call with
+  the same `Animation.name` replaces), `getClipByName`, `rebind`, `update(dt)` (auto-driven per
+  frame).
 - `Animation({name, channels})`, `AnimationChannel`, `BindKey({required nodeName, property =
   translation})`, `AnimationProperty` = `translation` | `rotation` | `scale`.
 - Declarative: `SceneModel(assetPath, animations: [SceneAnimationSpec(name, {playing = true, loop =
@@ -636,8 +679,10 @@ The engine-agnostic scene-document core is a separate package `scene` (0.2.0), r
 Defaults that keep depth precise: `Scene.reversedDepth` (true; reversed float depth on Metal and
 browsers with clip control) and `Scene.fitNearPlane` (true; the near plane the passes rasterize with
 is fitted to visible content each frame, the authored near is the floor, and the public projection is
-untouched). `Scene.coplanarTieBreak` (false, experimental) gives unlayered materials and instances a
-stable order where they overlap exactly. See `depth-and-layering.md`.
+untouched). Both can be overridden per view with `RenderView.reversedDepth` and
+`RenderView.fitNearPlane` (null inherits the scene), for example on a custom offscreen view whose
+shader assumes the standard depth range. `Scene.coplanarTieBreak` (false, experimental) gives unlayered
+materials and instances a stable order where they overlap exactly. See `depth-and-layering.md`.
 
 Finding fights: `scene.probeDepthConflicts({camera, width = 960, height = 540, layerMask, minPixels
 = 4})` -> `Future<DepthConflictReport>` (`conflicts` of `DepthConflict` with `nodeA`, `nodeB`,
