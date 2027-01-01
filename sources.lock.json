@@ -25,8 +25,8 @@
   },
   "flutter_scene": {
     "source": "pub.dev",
-    "version": "0.25.2",
-    "archive": "https://pub.dev/api/archives/flutter_scene-0.25.2.tar.gz",
+    "version": "0.25.3",
+    "archive": "https://pub.dev/api/archives/flutter_scene-0.25.3.tar.gz",
     "skills": "flutter_scene-audio,flutter_scene-idioms,flutter_scene-kit,flutter_scene-looks,flutter_scene-performance,flutter_scene-procedural,flutter_scene-verification-loop"
   },
   "patrol": {
